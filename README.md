@@ -5,7 +5,7 @@
 
 ## Project Overview
 
-As **Strategic Finance Analyst** at fictional RetailCo, I built a complete AI-enabled capital allocation decision platform to determine the optimal allocation of a $5,000,000 budget across 8 competing investment opportunities totalling $6,700,000 — requiring true portfolio optimisation under constraint.
+As **Strategic Finance Analyst** at fictional RetailCo, I built a complete AI-enabled capital allocation decision platform to determine the optimal allocation of a $5,000,000 budget across 8 competing investment opportunities totalling $6,700,000.
 
 The platform answers: **"Which combination of investments maximises shareholder value within our capital budget?"**
 
@@ -13,26 +13,29 @@ The platform answers: **"Which combination of investments maximises shareholder 
 
 ## The 8 Investments Evaluated
 
-| # | Investment | Cost | NPV | IRR | Risk Score | Optimal Portfolio |
-|---|-----------|------|-----|-----|-----------|-------------------|
-| 1 | New Store Expansion | $1.2M | -$68,999 | 8.01% | 6.83/10 | NO |
-| 2 | E-Commerce Platform | $0.8M | $74,789 | 13.21% | 4.08/10 | YES |
-| 3 | New Product Line | $0.6M | $72,210 | 14.02% | 3.25/10 | NO |
-| 4 | Geographic Expansion | $1.0M | $141,260 | 7.45% | 7.12/10 | YES |
-| 5 | Warehouse Automation | $0.7M | $55,224 | 12.79% | 2.86/10 | YES |
-| 6 | Customer Loyalty Prog | $0.4M | $88,950 | 20.35% | 1.00/10 | YES |
-| 7 | Mobile App Investment | $0.5M | $111,297 | 17.31% | 2.78/10 | NO |
-| 8 | Strategic Acquisition | $1.5M | $197,350 | 8.47% | 10.0/10 | YES |
+| # | Investment | Cost | NPV (10% WACC) | IRR | Risk Score | P(NPV > 0) | Decision |
+|---|-----------|------|-----|-----|-----------|-----------|----------|
+| 1 | Customer Loyalty Prog | $0.4M | $127,776 | 20.35% | 2.72/10 | 100.0% | FUND |
+| 2 | Mobile App Investment | $0.5M | $111,297 | 17.31% | 4.13/10 | 98.8% | FUND |
+| 3 | E-Commerce Platform | $0.8M | $74,789 | 13.21% | 5.28/10 | 84.7% | FUND |
+| 4 | New Product Line | $0.6M | $72,210 | 14.02% | 4.57/10 | 93.8% | FUND |
+| 5 | Warehouse Automation | $0.7M | $55,224 | 12.79% | 4.30/10 | 90.9% | FUND |
+| 6 | New Store Expansion | $1.2M | -$68,999 | 8.01% | 7.74/10 | 27.3% | REJECT |
+| 7 | Strategic Acquisition | $1.5M | -$73,469 | 8.47% | 10.00/10 | 36.7% | REJECT |
+| 8 | Geographic Expansion | $1.0M | -$80,609 | 7.45% | 7.68/10 | 23.4% | REJECT |
 
 ---
 
 ## Key Results
 
-- **Optimal Portfolio NPV:** $738,950 within $5M budget
-- **Brute-Force Improvement:** $54,130 better than greedy NPV-ranking (7.9% gain)
-- **Best Risk-Adjusted Return:** Customer Loyalty Program (risk score: 1.00/10 — safest investment)
-- **Monte Carlo Confidence:** 5 of 8 investments show >80% P(NPV > 0) across 40,000 simulations
-- **Key Insight:** Brute-force optimiser tested all 255 investment combinations. Mathematical optimisation outperforms simple NPV ranking by $54,130 — proving portfolio construction under budget constraints requires exhaustive enumeration, not intuition.
+- **Recommended Portfolio:** Fund the 5 positive-NPV projects for $3.0M, with a combined NPV of $441,296
+- **Projects Rejected:** 3 projects have IRRs below the 10% hurdle rate (negative NPV), so they destroy value even though budget is available
+- **Unused Capital:** $2.0M is held back rather than forced into value-destroying projects; it can fund future opportunities or be returned to shareholders
+- **Best Risk-Adjusted Return:** Customer Loyalty Program, with the highest NPV, highest IRR (20.35%) and lowest risk score
+- **Monte Carlo Confidence:** All 5 funded projects show >80% probability of positive NPV across 40,000 simulations; all 3 rejected projects are below 40%
+- **Key Insight:** A capital budget is a limit, not a target. The optimiser tested all 255 combinations, and with corrected NPVs the best portfolio is every project that clears the hurdle rate, since together they fit within the budget.
+
+> **Correction note:** An earlier version of the optimiser and CFO memo used outdated NPV inputs that did not match the final DCF script. The figures above are taken from the final DCF and Monte Carlo outputs (Script 1 and Script 2).
 
 ---
 
@@ -40,10 +43,20 @@ The platform answers: **"Which combination of investments maximises shareholder 
 
 | Upgrade | Implementation |
 |---------|---------------|
-| Real Portfolio Optimiser | Python brute-force tests all 255 combinations — not greedy ranking |
+| Portfolio Optimiser | Python brute-force tests all 255 investment combinations against the $5M budget |
 | Monte Carlo Simulation | 5,000 simulations × 8 investments = 40,000 total runs with investment-specific volatility |
-| CFO Decision Memo | Executive recommendation letter with full rationale and next steps |
+| CFO Decision Memo | Executive recommendation letter with rationale and next steps |
 | Advanced KPIs | Profitability Index, NPV per Dollar Invested, Risk-Adjusted NPV |
+
+---
+
+## Methodology
+
+- **Discount rate:** 10% WACC used as the hurdle rate for all projects
+- **Cash flows:** 5-year forecasts per project (Year 0 cost, Years 1–5 inflows)
+- **Metrics:** NPV, IRR, Payback Period, ROI, Profitability Index, NPV per Dollar, Risk-Adjusted NPV
+- **Risk score (1 = safest, 10 = riskiest):** 40% Volatility + 30% Capital Requirement + 30% Payback Period, each normalised to a 1–10 scale
+- **Monte Carlo:** each simulation applies a random multiplier to every year's cash flow, with a spread based on each investment's volatility (10%–30%)
 
 ---
 
@@ -79,6 +92,14 @@ The platform answers: **"Which combination of investments maximises shareholder 
 ![Monte Carlo Simulation](03_Python/outputs/monte_carlo_histograms.png)
 ![Advanced KPIs](03_Python/outputs/advanced_kpi_charts.png)
 ![Optimal Portfolio](03_Python/outputs/optimal_portfolio_chart.png)
+
+---
+
+## Known Limitations
+
+- **Single discount rate:** all projects use a 10% WACC; riskier projects (e.g. the acquisition) would normally get a higher rate
+- **Fictional data:** cash flows and volatility assumptions were created for demonstration
+- **Earlier outputs:** the CFO memo, PowerPoint and optimiser chart were produced with outdated NPV inputs and differ from the corrected figures above
 
 ---
 
